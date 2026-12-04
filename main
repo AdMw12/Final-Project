@@ -1,1 +1,187 @@
+#imports required for function
+import time
+import board
+import digitalio as digi
+import adafruit_matrixkeypad as keypadAF
+import gpiozero as GPIO
+
+
+#LED pin configuration
+
+buttonBL = GPIO.LED(8)
+buttonBM = GPIO.LED(7)
+buttonBR = GPIO.LED(23)
+buttonML = GPIO.LED(16)
+buttonM = GPIO.LED(18)
+buttonMR = GPIO.LED(20)
+#buttonTL = GPIO.LED()
+#buttonTM = GPIO.LED()
+#buttonTR = GPIO.LED()
+
+
+# connecting all LEDS to a single variable
+allLed = (#buttonTL, buttonTM, button TR,
+          buttonML, buttonM, buttonMR,buttonBL, buttonBM, buttonBR)
+
+
+# columns and rows corresponding to the keypad layout
+cols = [
+    digi.DigitalInOut(board.D13),
+    digi.DigitalInOut(board.D6),
+    digi.DigitalInOut(board.D5)
+]
+
+rows = [
+    digi.DigitalInOut(board.D19),
+    digi.DigitalInOut(board.D22),
+    digi.DigitalInOut(board.D27),
+    digi.DigitalInOut(board.D17)
+]
+
+# description location information for each button
+positions = [
+    ["top left", "top mid", "top right"],
+    ["mid left", "mid", "mid right"],
+    ["bottom left", "bottom mid", "bottom right"],
+    ["-", "-", "-"]
+]
+
+# variable for keypad
+keypad = keypadAF.Matrix_Keypad(rows, cols, positions)
+
+
+#Set the variables for game and player to be called on for the terminal
+
+game = [" ", " ", " ", " ", " ", " ", " ", " ", " "]
+
+# initilizes main player as X
+player = "X"
+
+# all possible combinations of winning results
+winning_combinations = [[0, 1, 2],[3, 4, 5],[6, 7, 8],[0, 3, 6],[1, 4, 7],[2, 5, 8],[0, 4, 8],[2, 4, 6]]
+
+
+# creates the terminal board so you can also play through the terminal and creates spaces where x and o can take 
+def displayBoard():
+
+    print()
+    print(game[0], "|", game[1], "|", game[2])
+    print("--+---+--")
+    print(game[3], "|", game[4], "|", game[5])
+    print("--+---+--")
+    print(game[6], "|", game[7], "|", game[8])
+    print()
+
+
+
+# function that checks the list of winning combos and if one matches it returns true
+def checkWinner():
+
+    for line in winning_combinations:
+
+        if (game[line[0]] == game[line[1]]
+            and game[line[1]] == game[line[2]]
+            and game[line[0]] != " "):
+
+            return True
+
+    return False
+
+
+
+# resets the terminal and led's to be empty again so another round may be played
+def resetGame():
+
+    global game, player
+
+    game = [" ", " ", " ", " ", " ", " ", " ", " ", " "]
+
+    player = "X"
+
+    for led in allLed:
+        led.off()
+
+    print(" new game started, player X goes first")
+
+    displayBoard()
+
+
+
+
+print("Tic Tac Toe")
+print("Press any keypad button 1-9 corresponding to a box to start")
+print("Player X starts first")
+
+displayBoard()
+
+
+
+
+firstPress = []
+
+while True:
+
+    pressed = keypad.pressed_keys
+
+    for key in pressed:
+
+        if key not in firstPress:
+
+            # looks for what button position corresponding to a box was pressed
+            if key in positions[0] + positions[1] + positions[2]:
+
+                spot = (positions[0] + positions[1] +
+                        positions[2]).index(key)
+
+                # checks if the square is taken
+                if game[spot] == " ":
+
+                    # assings it to be taken so it cant be picked again
+                    game[spot] = player
+
+                    # the LED turns on according to the pressed button
+                    if spot >= 3:
+                        allLed[spot - 3].on()
+
+                    print(" player", player, "picked", key)
+
+                    displayBoard()
+
+                    # runs the winner checking function and if it returns as true it states who the winner is
+                    if checkWinner():
+
+                        print(player, "has won the match")
+
+                        time.sleep(5)
+
+                        resetGame()
+
+                    # checks the squares to see if nobody won
+                    elif " " not in game:
+
+                        print("tie")
+
+                        time.sleep(5)
+
+                        resetGame()
+
+                    else:
+
+                        # lets player switch sides so other person goes first on the next turn
+                        if player == "X":
+                            player = "O"
+                        else:
+                            player = "X"
+
+                        print("player", player, "'s turn")
+
+                else:
+
+                    print(" the selected square is already taken")
+
+    firstPress = pressed
+
+    time.sleep(0.05)
+
+
 
