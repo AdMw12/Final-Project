@@ -121,6 +121,7 @@ while True:
         if key not in firstPress:
 
             # looks for what button position corresponding to a box was pressed
+# main functions that collect user input, uses logic, and gives an output. Main output is that the spot gets reserved but alternate outputs can be a win, tie, reset, etc.
             if key in positions[0] + positions[1] + positions[2]:
 
                 spot = (positions[0] + positions[1] +
