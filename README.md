@@ -44,6 +44,7 @@ Diagram set up:
 
 Flow chart: 
 
+<img width="1101" height="942" alt="final proj flowdiagram drawio" src="https://github.com/user-attachments/assets/b5957a8c-c993-4677-bbc8-25ffe33a9745" />
 
 
 
