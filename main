@@ -1,4 +1,10 @@
-#imports required for function
+# TIC TAC TOE GAME
+# Author: Adrian Williams
+# The most important parts are towards the end, main functions. The starting half are all variables and small functions that define the components and winning logic, as well as reset capability
+
+
+
+# import libraries required for function
 import time
 import board
 import digitalio as digi
@@ -6,7 +12,7 @@ import adafruit_matrixkeypad as keypadAF
 import gpiozero as GPIO
 
 
-#LED pin configuration
+# LED pin configuration
 
 buttonBL = GPIO.LED(8)
 buttonBM = GPIO.LED(7)
@@ -14,47 +20,32 @@ buttonBR = GPIO.LED(23)
 buttonML = GPIO.LED(16)
 buttonM = GPIO.LED(18)
 buttonMR = GPIO.LED(20)
-#buttonTL = GPIO.LED()
-#buttonTM = GPIO.LED()
-#buttonTR = GPIO.LED()
+buttonTL = GPIO.LED(12)
+buttonTM = GPIO.LED(14)
+buttonTR = GPIO.LED(11)
 
 
 # connecting all LEDS to a single variable
-allLed = (#buttonTL, buttonTM, button TR,
-          buttonML, buttonM, buttonMR,buttonBL, buttonBM, buttonBR)
+allLed = (#buttonTL, buttonTM, button TR, buttonML, buttonM, buttonMR,buttonBL, buttonBM, buttonBR)
 
 
 # columns and rows corresponding to the keypad layout
-cols = [
-    digi.DigitalInOut(board.D13),
-    digi.DigitalInOut(board.D6),
-    digi.DigitalInOut(board.D5)
-]
+cols = [digi.DigitalInOut(board.D13),digi.DigitalInOut(board.D6),digi.DigitalInOut(board.D5)]
 
-rows = [
-    digi.DigitalInOut(board.D19),
-    digi.DigitalInOut(board.D22),
-    digi.DigitalInOut(board.D27),
-    digi.DigitalInOut(board.D17)
-]
+rows = [digi.DigitalInOut(board.D19),digi.DigitalInOut(board.D22),digi.DigitalInOut(board.D27),digi.DigitalInOut(board.D17)]
 
 # description location information for each button
-positions = [
-    ["top left", "top mid", "top right"],
-    ["mid left", "mid", "mid right"],
-    ["bottom left", "bottom mid", "bottom right"],
-    ["-", "-", "-"]
-]
+positions = [["top left", "top mid", "top right"],["mid left", "mid", "mid right"],["bottom left", "bottom mid", "bottom right"],["-", "-", "-"]]
 
 # variable for keypad
 keypad = keypadAF.Matrix_Keypad(rows, cols, positions)
 
 
-#Set the variables for game and player to be called on for the terminal
+# Set the variables for game and player to be called on for the terminal
 
 game = [" ", " ", " ", " ", " ", " ", " ", " ", " "]
 
-# initilizes main player as X
+# initializes first player as X
 player = "X"
 
 # all possible combinations of winning results
@@ -107,18 +98,20 @@ def resetGame():
 
 
 
-
+# Some instructions and introduction
 print("Tic Tac Toe")
 print("Press any keypad button 1-9 corresponding to a box to start")
 print("Player X starts first")
 
+# call the board into the terminal and activate functionality
 displayBoard()
 
 
 
-
+# make an empty variable to store taken spots
 firstPress = []
 
+# Main function that checks if a position was picked and uses logic to reserve it and decide winning patterns or draws
 while True:
 
     pressed = keypad.pressed_keys
@@ -167,7 +160,7 @@ while True:
 
                     else:
 
-                        # lets player switch sides so other person goes first on the next turn
+                        # player reset
                         if player == "X":
                             player = "O"
                         else:
@@ -181,6 +174,7 @@ while True:
 
     firstPress = pressed
 
+# delays the game reset before it runs again
     time.sleep(0.05)
 
 
